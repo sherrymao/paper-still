@@ -50,6 +50,13 @@ Search config: `config/search.yaml` (per-direction arXiv categories + keywords)
 - Tags must match `config/taxonomy.yaml` (per-direction tag lists)
 - `data/{direction}/_meta.yaml` holds direction-level metadata (name, description)
 
+### Validation vocabularies
+`scripts/validate.py` enforces these against `config/taxonomy.yaml`; `scripts/models.py` also defines them as `VALID_*` sets. Out-of-range values fail validation:
+- `category` ∈ {method, survey, benchmark, system, analysis}
+- `importance` ∈ {high, medium, low}
+- `read_status` ∈ {unread, skimmed, read, deep-read}
+- `direction` must be listed under `directions:` in taxonomy.yaml (this is the single source of truth — `VALID_DIRECTIONS` is loaded from it at import time, so adding a direction there propagates everywhere)
+
 ## Agent Roles
 When using sub-agents, reference their role definitions:
 - `agents/pm.md` - Planning and prioritization
@@ -59,6 +66,12 @@ When using sub-agents, reference their role definitions:
 
 ## Scoring
 Papers are scored (0-100+) based on citations, open-source status, deployment, notable affiliations/authors, venue, manual importance, and recency. Papers scoring >= 40 are highlighted. Score weights are in `config/scoring.yaml`; notable entities (affiliations, researchers) are in `config/notable_entities.yaml`. Manual score overrides are stored in `data/score_adjustments.yaml`.
+
+Score field layering on `PaperEntry` (in `scripts/models.py`):
+- `computed_score` — what the engine in `scripts/scorer.py` derives from the weights above
+- `score_adjustments.yaml` → `score_adjustments_store.py` applies a manual delta on top
+- `score` — the final value surfaced to dashboards/reports after the override is applied
+- `score_adjusted` — flag that a manual override exists
 
 ## Architecture
 
@@ -85,3 +98,5 @@ Papers are scored (0-100+) based on citations, open-source status, deployment, n
 - `scripts/utils.py` - Path constants (`DATA_DIR`, `OUTPUT_DIR`, `CONFIG_DIR`, `STATIC_DIR`)
 
 **Template:** `static/template.html` (Jinja2, rendered by both Flask server and static generator)
+
+**Gitignore boundary:** Paper data files (`data/{direction}/YYYY-MM.yaml` and the store YAMLs like `notes.yaml`, `notebooks.yaml`) are gitignored — each user builds their own collection. Tracked data is limited to `data/{direction}/_meta.yaml` and everything under `config/`. Generated outputs (`output/html/`, `output/candidates/`, `output/briefings/`) are also gitignored; `make clean` clears only these, never `data/`.

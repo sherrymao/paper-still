@@ -124,6 +124,7 @@ The static dashboard (`make html`) supports read-only browsing of all data.
 
 *Optional.* This project includes [Claude Code](https://claude.com/claude-code) configuration for AI-assisted workflows:
 
+- **`research` skill** — ships in `.claude/skills/research/`. After `make install`, it auto-loads in any Claude Code session opened in this repo (no manual setup). It wraps the unified `python -m scripts.cli` so an agent can drive the full research loop — fetch → review candidates → ingest → validate → report, plus a `cron` subcommand for scheduled fetch rounds — without starting the Flask server. The skill description triggers automatically; see the skill file for the command quick-reference.
 - `/add-direction` — interactively add a new research direction
 - Agent role definitions in `agents/` for sub-agent workflows
 - `CLAUDE.md` with project context for code assistance
