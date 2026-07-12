@@ -1,4 +1,4 @@
-.PHONY: all validate test html status clean install fetch fetch-all ingest ingest-dry serve notebook-register notebook-list
+.PHONY: all validate test html status clean install fetch fetch-all ingest ingest-dry serve notebook-register notebook-list research
 
 PYTHON ?= python3
 
@@ -50,6 +50,13 @@ nbs = load_notebooks();\
 print(f'=== {len(nbs)} Notebooks ===');\
 [print(f\"  {nb['id']}: {nb['name']} ({len(nb.get('paper_ids',[]))} papers) {'-> ' + nb['url'] if nb.get('url') else '(no URL)'}\") for nb in nbs];\
 "
+
+# Unified agent-friendly CLI (wraps fetch/ingest/validate/report + cron).
+# Examples:
+#   make research CMD='--json status'
+#   make research CMD='--json cron --direction post_training --days 7 --ingest'
+research:
+	@$(PYTHON) -m scripts.cli $(CMD)
 
 status:
 	@$(PYTHON) -c "\
